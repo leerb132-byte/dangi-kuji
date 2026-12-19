@@ -570,14 +570,15 @@ stage.addEventListener('pointermove',e=>{const d=T?.drag;if(!d||T.phase!=='peel'
   const raw=Math.max(T.raw,e.clientX-d.x0);const dv=(e.clientX-d.lx)/dt;d.v=d.v*.6+dv*.4;d.lt=now;d.lx=e.clientX;
   T.th=clamp(.04+(e.clientY-d.y0)/T.bh*.22,-.12,.12);
   // 처음 14px는 거의 안 움직이다가 첫 다리가 '딱' 하고 끊어짐
-  if(T.sealed){T.raw=raw;T.xf=Math.min(3,raw*.2);if(raw>14){T.sealed=false;S.seal();buzz(32);T.lastPerf=0;T.el.tkt.animate([{transform:'translate(1px,-1px)'},{transform:'none'}],{duration:90})}layoutPeel();return}
+  if(T.sealed){T.raw=raw;T.xf=Math.min(3,raw*.2);if(raw>14){T.sealed=false;S.seal();buzz(45);T.lastPerf=0;T.el.tkt.animate([{transform:'translate(1px,-1px)'},{transform:'none'}],{duration:90})}layoutPeel();return}
   const nx=clamp(raw-10,0,T.W*1.2),prog=nx-T.xf;T.raw=raw;
   if(prog>0){const sp=prog/dt;T.xf=nx;peelLevel(sp/1.2);
     // 절취선 다리 간격(약 10px)마다 위·아래 '딱딱' 한 쌍
     const PS=13,due=[];while(T.xf-T.lastPerf>=PS){T.lastPerf+=PS;due.push(1)}
     due.forEach((_,i)=>perfPair(i*(dt/1000)/due.length,clamp(.5+sp*.35,.5,1)*rnd(.85,1)));
-    if(due.length){T.el.tkt.animate([{transform:`translate(${rnd(-.8,.8)}px,${rnd(.4,1.2)}px)`},{transform:'none'}],{duration:60})}
-    if(T.xf-T.lastBuzz>24){T.lastBuzz=T.xf;buzz(11)}
+    if(due.length){T.el.tkt.animate([{transform:`translate(${rnd(-.8,.8)}px,${rnd(.4,1.2)}px)`},{transform:'none'}],{duration:60});
+      // 진동: 딱딱 한 쌍마다 '툭', 빠르게 쓸면 다음 딱까지 이어지는 '드르륵'
+      buzz(sp>1.1?Math.round(Math.min(80,dt+14)):Math.min(45,18+due.length*8))}
   }else peelLevel(0);
   layoutPeel();
   if(T.xf>=T.W*.8)finishPeel()});
@@ -586,14 +587,14 @@ const up=()=>{const d=T?.drag;if(!d)return;T.drag=null;peelLevel(0);iosTap();if(
   else if(!T.sealed&&T.xf>0)$('stMsg').textContent='끝까지 쭉 스와이프!'};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 
-function finishPeel(){const t=T;if(t.phase!=='peel')return;t.phase='finishing';t.drag=null;peelLevel(0);S.rip();buzz([14,16,14,16,14,16,70]);
+function finishPeel(){const t=T;if(t.phase!=='peel')return;t.phase='finishing';t.drag=null;peelLevel(0);S.rip();buzz([22,14,22,14,22,14,22,14,110]);
   const from=t.xf,to=t.W/(1+FS)+t.W*.25,t0=performance.now(),dur=200;
   const step=now=>{if(T!==t)return;const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);t.xf=from+(to-from)*e;layoutPeel();
     if(k<1)requestAnimationFrame(step);else{t.el.strip.style.display='none';const tr=t.el.flapw.style.transform;t.el.flapw.classList.add('fly');t.el.flapw.style.transform=`translate(${t.W*.55}px,${-t.H*1.3}px) rotate(24deg) `+tr;t.el.curl.style.opacity=0;S.whoosh();setTimeout(()=>reveal(t),120)}};
   requestAnimationFrame(step)}
 function reveal(t){if(T!==t)return;const c=t.c,TR=TIER[c.g];t.phase='shown';
   c.opened=true;saveCoupon(c);session.push(c);
-  t.el.tkt.classList.add('lit');revealSound(c.g);buzz(TR>=4?[40,30,80]:20);
+  t.el.tkt.classList.add('lit');revealSound(c.g);buzz(TR>=5?[70,40,140,40,260]:TR===4?[60,40,160]:TR===3?[40,30,40]:30);
   if(TR>=4)flash(.55);if(TR>=3)burst(TR>=5?140:TR===4?90:40,c.g);
   const isLO=c.g==='LO';
   info.style.top=`calc(44% + ${t.H/2+26}px)`;
